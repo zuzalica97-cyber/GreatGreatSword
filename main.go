@@ -6,6 +6,7 @@ import (
 	"great-sword/game"
 	enemy "great-sword/game/Enemy"
 	"great-sword/game/common"
+	"great-sword/game/objects"
 
 	"great-sword/game/hitboxes"
 	"great-sword/game/player"
@@ -210,43 +211,45 @@ func main() {
 	ebiten.SetWindowTitle("GratGreatSword_v0.1")
 
 	world := gameW.NewWorld()
-
 	manager := hitboxes.NewCollisionManager()
 
-	// 1. Сначала создаём голову
+	// ===== 1. СНАЧАЛА КОМНАТА =====
+	card := game.NewRoomCard()
+	card.AddEnemy("berserk", 700, 200)
+	card.AddEnemy("pathetic", 200, 700)
+	card.AddObject("redBox", 800, 800)
+
+	gameRoom := game.NewRoom(0, 0, 1500, 1500, card, manager)
+	world.AddEntity(gameRoom) // ← ПЕРВОЙ
+	gameRoom2 := game.NewRoom(1500, 1500, 1500, 1500, card, manager)
+	world.AddEntity(gameRoom2) // ← ПЕРВОЙ
+
+	// ===== 2. ИГРОК =====
 	head := player.NewPlayerHead()
 	world.AddEntity(head)
 
-	// 2. Создаём ноги и передаём ссылку на голову
-	leg := player.NewPlayerLeg(manager, head) // ← передаём голову
+	leg := player.NewPlayerLeg(manager, head)
 	world.AddEntity(leg)
 
-	world.AddEntity(
-		enemy.NawHaters(),
-	)
+	// ===== 3. ВРАГИ =====
+	world.AddEntity(enemy.NawHaters())
 
-	// 1. Создаём менеджер сущностей
+	// ===== 4. МЕНЕДЖЕР СУЩНОСТЕЙ =====
 	em := game.NewEntityManager()
-
-	// 2. Регистрируем типы врагов
 	em.RegisterEnemyType("berserk", func(x, y float64) game.Enemy {
 		return enemy.SpawnBreserk(x, y, manager)
 	})
 	em.RegisterEnemyType("pathetic", func(x, y float64) game.Enemy {
 		return enemy.SpawnPathetic(x, y, manager)
 	})
+	em.RegisterObjectType("redBox", func(x, y float64) game.Object {
+		return objects.SpawnRedBox(x, y, manager)
+	})
 
 	world.AddEntity(em)
 
-	fmt.Println(em.CollEntity())
-
-	card := game.NewRoomCard()
-
-	card.AddEnemy("berserk", 700, 200)
-
-	card.AddEnemy("pathetic", 200, 700)
-
-	em.SpawnFromRoom(card)
+	em.SpawnFromRoom(gameRoom)
+	em.SpawnFromRoom(gameRoom2)
 
 	g := NewGame(world, manager, em)
 

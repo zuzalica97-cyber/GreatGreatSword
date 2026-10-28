@@ -157,7 +157,8 @@ func (cm *CollisionManager) resolveOBBvsOBB(rot1, rot2 RotatableHitBoxer, hit *c
 //   - normal: нормаль столкновения
 //   - penetration: глубина проникновения
 //   - dt: дельта времени
-
+//
+// resolveAngleCollision - изменяет угол оружия и пользователя при столкновении
 func resolveAngleCollision(weapon1, weapon2 RotatableHitBoxer, normal v.Vec, penetration float64, dt float64) {
 	if weapon1 == nil || weapon2 == nil {
 		return
@@ -172,8 +173,6 @@ func resolveAngleCollision(weapon1, weapon2 RotatableHitBoxer, normal v.Vec, pen
 	// ===== 1. СРАВНИВАЕМ СИЛЫ ВРАЩЕНИЯ =====
 	force1 := user1.GetRotationForce()
 	force2 := user2.GetRotationForce()
-
-	// Разница сил (кто доминирует)
 	forceDiff := force1 - force2
 
 	// ===== 2. НАПРАВЛЕНИЕ ТОЛЧКА =====
@@ -183,29 +182,83 @@ func resolveAngleCollision(weapon1, weapon2 RotatableHitBoxer, normal v.Vec, pen
 	// ===== 3. СИЛА ТОЛЧКА =====
 	pushForce := 3 * penetration
 
-	// ===== 4. ПРИМЕНЯЕМ ТОЛЧОК К УГЛУ ПОЛЬЗОВАТЕЛЯ =====
-	// Доминирующий получает меньше, слабый — больше
+	// ===== 4. ПОРОГ ОТКЛОНЕНИЯ ОРУЖИЯ =====
+	// Если оружие отклонено от цели больше этого порога — толчок идёт на пользователя
+	maxWeaponDeviation := 90.0 // градусов
+
+	// ===== 5. ВЫЧИСЛЯЕМ ОТКЛОНЕНИЕ ОРУЖИЯ ОТ ЦЕЛИ =====
+	deviation1 := math.Abs(normalizeAngle(weapon1.GetAngle() - weapon1.GetTargetAngle()))
+	deviation2 := math.Abs(normalizeAngle(weapon2.GetAngle() - weapon2.GetTargetAngle()))
+
+	// Коэффициент переноса толчка на пользователя (0 = оружие, 1 = пользователь)
+	transfer1 := 0.5
+	transfer2 := 0.5
+
+	if deviation1 > maxWeaponDeviation {
+		// Оружие уже сильно отклонено — толчок идёт на пользователя
+		transfer1 = math.Min(1.0, (deviation1-maxWeaponDeviation)/maxWeaponDeviation)
+	}
+	if deviation2 > maxWeaponDeviation {
+		transfer2 = math.Min(1.0, (deviation2-maxWeaponDeviation)/maxWeaponDeviation)
+	}
+
+	// ===== 6. КОЭФФИЦИЕНТЫ С УЧЁТОМ ВЕСА =====
+	weight1 := weapon1.GetWeight()
+	weight2 := weapon2.GetWeight()
+
+	// Чем тяжелее оружие, тем меньше толчок на оружие и больше на пользователя
+	weaponFactor1 := 1.0 / (weight1 + 1.0)
+	weaponFactor2 := 1.0 / (weight2 + 1.0)
+
+	// ===== 7. ПРИМЕНЯЕМ ТОЛЧОК =====
 	if forceDiff > 0 {
 		// Первый доминирует
+		// Оружие 1 (доминирующее) — слабый толчок
+		weapon1.ApplyAngularPush(anglePush1 * pushForce * 0.013 * weaponFactor1)
+		// Оружие 2 (слабое) — сильный толчок
+		weapon2.ApplyAngularPush(anglePush2 * pushForce * 0.15 * weaponFactor2)
 
-		weapon1.ApplyAngularPush(anglePush1 * pushForce * 0.013)
-		weapon2.ApplyAngularPush(anglePush2 * pushForce * 0.015)
-		user1.ApplyAngularPush(anglePush1 * pushForce * 0.23) // ← слабый толчок
-		user2.ApplyAngularPush(anglePush2 * pushForce * 0.45) // ← сильный толчок
+		// Пользователи получают толчок только если оружие сильно отклонено
+		if transfer1 > 0 {
+			user1.ApplyAngularPush(anglePush1 * pushForce * 0.23 * transfer1)
+		}
+		if transfer2 > 0 {
+			user2.ApplyAngularPush(anglePush2 * pushForce * 0.45 * transfer2)
+		}
 	} else if forceDiff < 0 {
 		// Второй доминирует
+		weapon1.ApplyAngularPush(anglePush1 * pushForce * 0.15 * weaponFactor1)
+		weapon2.ApplyAngularPush(anglePush2 * pushForce * 0.013 * weaponFactor2)
 
-		weapon1.ApplyAngularPush(anglePush1 * pushForce * 0.015)
-		weapon2.ApplyAngularPush(anglePush2 * pushForce * 0.013)
-		user1.ApplyAngularPush(anglePush1 * pushForce * 0.45)
-		user2.ApplyAngularPush(anglePush2 * pushForce * 0.23)
+		if transfer1 > 0 {
+			user1.ApplyAngularPush(anglePush1 * pushForce * 0.45 * transfer1)
+		}
+		if transfer2 > 0 {
+			user2.ApplyAngularPush(anglePush2 * pushForce * 0.23 * transfer2)
+		}
 	} else {
-		// Равные силы — оба получают одинаковый толчок
-		weapon1.ApplyAngularPush(anglePush1 * pushForce * 0.018)
-		weapon2.ApplyAngularPush(anglePush2 * pushForce * 0.018)
-		user1.ApplyAngularPush(anglePush1 * pushForce * 0.50)
-		user2.ApplyAngularPush(anglePush2 * pushForce * 0.50)
+		// Равные силы
+		weapon1.ApplyAngularPush(anglePush1 * pushForce * 0.08 * weaponFactor1)
+		weapon2.ApplyAngularPush(anglePush2 * pushForce * 0.08 * weaponFactor2)
+
+		if transfer1 > 0 {
+			user1.ApplyAngularPush(anglePush1 * pushForce * 0.50 * transfer1)
+		}
+		if transfer2 > 0 {
+			user2.ApplyAngularPush(anglePush2 * pushForce * 0.50 * transfer2)
+		}
 	}
+}
+
+// normalizeAngle - нормализует угол в диапазон [-180, 180]
+func normalizeAngle(angle float64) float64 {
+	for angle > 180 {
+		angle -= 360
+	}
+	for angle < -180 {
+		angle += 360
+	}
+	return angle
 }
 
 // SAT_OBBvsAABB - SAT для OBB vs AABB

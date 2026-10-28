@@ -8,6 +8,7 @@ import (
 	"great-sword/game/hitboxes"
 	"great-sword/game/player"
 	"great-sword/game/weapons"
+	"log"
 	"math/rand"
 	"reflect"
 
@@ -446,6 +447,11 @@ func (b *BaseEnemy) UpdateCooldown(dt float64) {
 // ============================================================
 
 func (b *BaseEnemy) ApplyPush(x, y float64) {
+	if math.Abs(x) > 100 || math.Abs(y) > 100 {
+		log.Printf("ОГРОМНЫЙ PUSH: x=%.1f, y=%.1f, позиция: (%.1f, %.1f)", x, y, b.X, b.Y)
+		x = 100
+		y = 100
+	}
 	b.X += x
 	b.Y += y
 }

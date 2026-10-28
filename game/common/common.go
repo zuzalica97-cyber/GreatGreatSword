@@ -13,8 +13,8 @@ const (
 	SwordAttachmentSmoothing = 0.6
 )
 
-var RoomWidth = 1500.0
-var RoomHeight = 1500.0
+var RoomWidth = 2500.0
+var RoomHeight = 2500.0
 
 var MaxPlayerSpeedMoving = 1000
 

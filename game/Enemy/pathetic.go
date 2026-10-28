@@ -3,7 +3,6 @@ package enemy
 import (
 	"great-sword/game"
 	enemyabilities "great-sword/game/abilities/enemyAbilities"
-	"great-sword/game/common"
 	"great-sword/game/hitboxes"
 	"great-sword/game/weapons"
 	"image/color"
@@ -98,24 +97,6 @@ func (enemy *OnePath) Update(worldView game.WorldView, manager *hitboxes.Collisi
 	// === КУЛДАУН (ОТТАЛКИВАНИЕ) ===
 	if enemy.CooldownActive {
 		enemy.CurrentSpeed = -enemy.CurrentSpeed / 3
-	}
-
-	// === ГРАНИЦЫ КОМНАТЫ ===
-	if enemy.X < 0 {
-		enemy.X = 0
-		enemy.CurrentSpeed = -enemy.CurrentSpeed * 0.5
-	}
-	if enemy.X > common.RoomWidth-float64(enemy.Size) {
-		enemy.X = common.RoomWidth - float64(enemy.Size)
-		enemy.CurrentSpeed = -enemy.CurrentSpeed * 0.5
-	}
-	if enemy.Y < 0 {
-		enemy.Y = 0
-		enemy.CurrentSpeed = -enemy.CurrentSpeed * 0.5
-	}
-	if enemy.Y > common.RoomHeight-float64(enemy.Size) {
-		enemy.Y = common.RoomHeight - float64(enemy.Size)
-		enemy.CurrentSpeed = -enemy.CurrentSpeed * 0.5
 	}
 
 	return false
