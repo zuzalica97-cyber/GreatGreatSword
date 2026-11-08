@@ -34,8 +34,15 @@ type Room struct {
 	ID string
 }
 
+type XYWals struct {
+	X          float64
+	Y          float64
+	Horizontal bool
+	Long       int
+}
+
 // NewRoom - создаёт комнату с проверкой размеров
-func NewRoom(x, y, width, height float64, card *RoomCard, manager *hitboxes.CollisionManager) *Room {
+func NewRoom(x, y, width, height float64, card *RoomCard, manager *hitboxes.CollisionManager, WalsPositions []XYWals) *Room {
 	// Проверка: размеры кратны 50 и больше 0
 	if width <= 0 || height <= 0 {
 		panic("размеры комнаты должны быть больше 0")
@@ -54,7 +61,7 @@ func NewRoom(x, y, width, height float64, card *RoomCard, manager *hitboxes.Coll
 		ID:     "room" + string(rand.Intn(1000)),
 	}
 
-	for _, i := range r.CreateWalls(100) {
+	for _, i := range r.CreateWalls(WalsPositions) {
 		manager.AddObject(i)
 		r.Walls = append(r.Walls, i)
 	}
@@ -100,32 +107,28 @@ func (r *Room) GetBounds() (minX, minY, maxX, maxY float64) {
 // ============================================================
 
 // CreateWalls - создаёт 4 стены вокруг комнаты
-func (r *Room) CreateWalls(thickness float64) []*hitboxes.Wall {
+func (r *Room) CreateWalls(WalsPositions []XYWals) []*hitboxes.Wall {
 	walls := make([]*hitboxes.Wall, 0)
 
-	// Левая стена
-	walls = append(walls, hitboxes.NewWall(
-		r.X-thickness, r.Y-thickness,
-		thickness, r.Height+thickness*2,
-	))
+	thickness := 100.0
 
-	// Правая стена
-	walls = append(walls, hitboxes.NewWall(
-		r.X+r.Width, r.Y-thickness,
-		thickness, r.Height+thickness*2,
-	))
+	for i := 0; i < len(WalsPositions); i++ {
+		w := WalsPositions[i]
 
-	// Верхняя стена
-	walls = append(walls, hitboxes.NewWall(
-		r.X-thickness, r.Y-thickness,
-		r.Width+thickness*2, thickness,
-	))
+		switch w.Horizontal {
+		case false:
+			walls = append(walls, hitboxes.NewWall(
+				w.X, w.Y,
+				thickness, float64(w.Long*100),
+			))
+		case true:
+			walls = append(walls, hitboxes.NewWall(
+				w.X, w.Y,
+				float64(w.Long*100), thickness,
+			))
+		}
 
-	// Нижняя стена
-	walls = append(walls, hitboxes.NewWall(
-		r.X-thickness, r.Y+r.Height,
-		r.Width+thickness*2, thickness,
-	))
+	}
 
 	return walls
 }

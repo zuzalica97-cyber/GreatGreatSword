@@ -6,11 +6,12 @@ import (
 	"great-sword/game"
 	enemy "great-sword/game/Enemy"
 	"great-sword/game/common"
-	"great-sword/game/objects"
+	swords "great-sword/game/player/Swords"
+	rootrooms "great-sword/rootRooms"
+	"great-sword/rootRooms/editor"
 
 	"great-sword/game/hitboxes"
 	"great-sword/game/player"
-	swords "great-sword/game/player/Swords"
 	gameW "great-sword/game/world"
 	"image/color"
 	_ "image/png"
@@ -30,6 +31,8 @@ var (
 
 type Game struct {
 	world                        *gameW.World
+	editorMode                   *editor.EditorMode // ← конкретная реализация
+	isEditorMode                 bool               // ← флаг режима
 	gameOver                     bool
 	lowerTexture                 *ebiten.Image
 	MainKamera                   kamera.Camera
@@ -48,12 +51,15 @@ func NewGame(world *gameW.World, manager *hitboxes.CollisionManager, EntityManag
 		CollisionManager: manager,
 		frameCounter:     1.0,
 		entityManager:    EntityManager,
+		isEditorMode:     true,
 	}
 
-	g.lowerTexture, _, err = ebitenutil.NewImageFromFile("assets/poll.png") //НЕ РАБОТАЕТ СДЕСЬ
+	g.lowerTexture, _, err = ebitenutil.NewImageFromFile("assets/poll.png")
 	if err != nil {
 		log.Fatal("failed to load lower texture", err)
 	}
+
+	g.editorMode = editor.NewEditorMode(&g.MainKamera)
 
 	return g
 }
@@ -102,8 +108,14 @@ func (g *Game) ResetGame() {
 
 }
 
-func (g *Game) Update() error { // ДЗ нужно сделать так чтобы игра не ломалась при большём количестве врогов. далее добаваить систему васа и икоолизию для стен и игрока. переделать или удолить некоторые функции с коолизией кторые были раньше. добавить противника с большим весом и оружием.
+func (g *Game) Update() error {
 	if g.gameOver {
+		return nil
+	}
+
+	// ===== ЕСЛИ РЕДАКТОР — ТОЛЬКО ОН =====
+	if g.isEditorMode {
+		g.editorMode.Update(nil, nil)
 		return nil
 	}
 
@@ -120,7 +132,10 @@ func (g *Game) Update() error { // ДЗ нужно сделать так что�
 		common.PlayerHelth = common.MaxPlayerHelth
 	}
 
+	var names []string
+
 	for _, entity := range g.world.Entities() {
+		names = append(names, entity.Tag())
 		if entity.Update(g.world, g.CollisionManager) {
 			g.gameOver = true
 			return nil
@@ -152,12 +167,19 @@ func (g *Game) Update() error { // ДЗ нужно сделать так что�
 	g.MainKamera.X = g.cameraSmoothX
 	g.MainKamera.Y = g.cameraSmoothY
 
+	fmt.Println(names)
+
 	return nil
 }
 
 func (g *Game) Draw(screen *ebiten.Image) {
 
 	screen.Fill(color.RGBA{40, 40, 60, 255})
+
+	if g.isEditorMode {
+		g.editorMode.Draw(screen, &g.MainKamera)
+		return
+	}
 
 	if g.lowerTexture != nil {
 		op := &ebiten.DrawImageOptions{}
@@ -212,17 +234,9 @@ func main() {
 
 	world := gameW.NewWorld()
 	manager := hitboxes.NewCollisionManager()
+	em := rootrooms.RoomSpechal(world, manager)
 
-	// ===== 1. СНАЧАЛА КОМНАТА =====
-	card := game.NewRoomCard()
-	card.AddEnemy("berserk", 700, 200)
-	card.AddEnemy("pathetic", 200, 700)
-	card.AddObject("redBox", 800, 800)
-
-	gameRoom := game.NewRoom(0, 0, 1500, 1500, card, manager)
-	world.AddEntity(gameRoom) // ← ПЕРВОЙ
-	gameRoom2 := game.NewRoom(1500, 1500, 1500, 1500, card, manager)
-	world.AddEntity(gameRoom2) // ← ПЕРВОЙ
+	g := NewGame(world, manager, em)
 
 	// ===== 2. ИГРОК =====
 	head := player.NewPlayerHead()
@@ -230,28 +244,6 @@ func main() {
 
 	leg := player.NewPlayerLeg(manager, head)
 	world.AddEntity(leg)
-
-	// ===== 3. ВРАГИ =====
-	world.AddEntity(enemy.NawHaters())
-
-	// ===== 4. МЕНЕДЖЕР СУЩНОСТЕЙ =====
-	em := game.NewEntityManager()
-	em.RegisterEnemyType("berserk", func(x, y float64) game.Enemy {
-		return enemy.SpawnBreserk(x, y, manager)
-	})
-	em.RegisterEnemyType("pathetic", func(x, y float64) game.Enemy {
-		return enemy.SpawnPathetic(x, y, manager)
-	})
-	em.RegisterObjectType("redBox", func(x, y float64) game.Object {
-		return objects.SpawnRedBox(x, y, manager)
-	})
-
-	world.AddEntity(em)
-
-	em.SpawnFromRoom(gameRoom)
-	em.SpawnFromRoom(gameRoom2)
-
-	g := NewGame(world, manager, em)
 
 	if err := ebiten.RunGame(g); err != nil {
 		log.Fatal(err)

@@ -69,6 +69,12 @@ func (b *Box) StDraw(screen *ebiten.Image, camera *kamera.Camera) {
 		b.Color,
 		true,
 	)
+
+	if b.Effects != nil {
+		for _, effect := range b.Effects {
+			effect.Draw(screen, camera, b)
+		}
+	}
 }
 
 func (b *Box) IsActive() bool {
