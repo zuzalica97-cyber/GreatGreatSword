@@ -5,7 +5,6 @@ import (
 	enemyabilities "great-sword/game/abilities/enemyAbilities"
 	"great-sword/game/common"
 	"great-sword/game/hitboxes"
-	"great-sword/game/weapons"
 	"image/color"
 
 	"github.com/hajimehoshi/ebiten/v2"
@@ -28,14 +27,10 @@ type OneBerserk struct {
 }
 
 // ============================================================
-// КОНСТРУКТОР
-// ============================================================
-
-// ============================================================
 // СОЗДАНИЕ ВРАГА
 // ============================================================
 
-func SpawnBreserk(x, y float64, manager *hitboxes.CollisionManager) *OneBerserk {
+func SpawnBreserk(x, y float64, manager *hitboxes.CollisionManager, entityManager *game.EntityManager) *OneBerserk {
 	enemy := &OneBerserk{
 		BaseEnemy: NewBaseEnemy(
 			x, y,
@@ -60,9 +55,8 @@ func SpawnBreserk(x, y float64, manager *hitboxes.CollisionManager) *OneBerserk 
 
 	enemy.Abilities = append(enemy.Abilities,
 		enemyabilities.NewDashAbility(800, 400, 2, 1),
+		enemyabilities.NewRodyAbility(0.5, "bastard", entityManager),
 	)
-
-	enemy.AddWeapon(weapons.NewBigSword(manager, enemy, "right"))
 
 	if manager != nil {
 		manager.AddObject(enemy)

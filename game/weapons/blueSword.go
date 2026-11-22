@@ -95,8 +95,15 @@ func NewBlueSwordWeapon(manager *hitboxes.CollisionManager, user WeaponUser, sid
 	// Добавляем части в оружие
 	weapon.Parts = []*WeaponPart{head, garda}
 
-	manager.AddObject(weapon)
-	manager.AddObject(head)
+	// Привязываем к пользователю
+	weapon.Attach(user)
+
+	if manager != nil {
+		manager.AddObject(weapon)
+		for _, part := range weapon.Parts {
+			manager.AddObject(part)
+		}
+	}
 
 	return weapon
 }

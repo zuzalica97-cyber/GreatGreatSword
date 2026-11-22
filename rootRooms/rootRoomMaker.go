@@ -39,10 +39,13 @@ func RoomSpechal(world *gameW.World, manager *hitboxes.CollisionManager) *game.E
 	// ===== 4. МЕНЕДЖЕР СУЩНОСТЕЙ =====
 	em := game.NewEntityManager()
 	em.RegisterEnemyType("berserk", func(x, y float64) game.Enemy {
-		return enemy.SpawnBreserk(x, y, manager)
+		return enemy.SpawnBreserk(x, y, manager, em)
 	})
 	em.RegisterEnemyType("pathetic", func(x, y float64) game.Enemy {
 		return enemy.SpawnPathetic(x, y, manager)
+	})
+	em.RegisterEnemyType("bastard", func(x, y float64) game.Enemy {
+		return enemy.SpawnBastard(x, y, manager)
 	})
 	em.RegisterObjectType("redBox", func(x, y float64) game.Object {
 		return objects.SpawnRedBox(x, y, manager)

@@ -167,8 +167,6 @@ func (g *Game) Update() error {
 	g.MainKamera.X = g.cameraSmoothX
 	g.MainKamera.Y = g.cameraSmoothY
 
-	fmt.Println(names)
-
 	return nil
 }
 

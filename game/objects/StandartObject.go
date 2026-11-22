@@ -60,12 +60,14 @@ func (b *Box) StDraw(screen *ebiten.Image, camera *kamera.Camera) {
 		return
 	}
 
+	var zoom float32 = float32(camera.ZoomFactor)
+
 	vector.FillRect(
 		screen,
-		float32(b.X-camera.X),
-		float32(b.Y-camera.Y),
-		float32(b.Width),
-		float32(b.Height),
+		float32(b.X-camera.X)*zoom,
+		float32(b.Y-camera.Y)*zoom,
+		float32(b.Width)*zoom,
+		float32(b.Height)*zoom,
 		b.Color,
 		true,
 	)

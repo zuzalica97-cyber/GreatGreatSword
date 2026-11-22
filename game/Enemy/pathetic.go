@@ -39,7 +39,7 @@ func SpawnPathetic(x, y float64, manager *hitboxes.CollisionManager) *OnePath {
 		BaseEnemy: NewBaseEnemy(
 			x, y,
 			65,   // size
-			4000, // health
+			120,  // health
 			5,    // damage
 			100,  // speed
 			300,  // maxSpeed
@@ -52,7 +52,7 @@ func SpawnPathetic(x, y float64, manager *hitboxes.CollisionManager) *OnePath {
 			180.0,
 			720.0,
 			540.0,
-			0.15,
+			0.05,
 		),
 	}
 
@@ -107,7 +107,9 @@ func (enemy *OnePath) Update(worldView game.WorldView, manager *hitboxes.Collisi
 // ============================================================
 
 func (b *OnePath) Draw(screen *ebiten.Image, camera *kamera.Camera) {
+
 	b.StDraw(screen, camera)
+
 }
 
 // ============================================================

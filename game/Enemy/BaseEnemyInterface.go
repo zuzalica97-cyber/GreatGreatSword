@@ -734,21 +734,23 @@ func (b *BaseEnemy) StMovment(dt float64) {
 }
 
 func (b *BaseEnemy) StDraw(screen *ebiten.Image, camera *kamera.Camera) {
+	zoom := camera.ZoomFactor
+
 	// Центр игрока в мировых координатах
 	centerX := b.X + float64(b.Size)/2
 	centerY := b.Y + float64(b.Size)/2
 
 	// Экранные координаты с учётом камеры
-	screenX := centerX - camera.X
-	screenY := centerY - camera.Y
+	screenX := (centerX - camera.X) * zoom
+	screenY := (centerY - camera.Y) * zoom
 
 	// 1. Рисуем повёрнутый квадрат
 	DrawRotatedRect(
 		screen,
 		screenX,
 		screenY,
-		float64(b.Size),
-		float64(b.Size),
+		float64(b.Size)*zoom,
+		float64(b.Size)*zoom,
 		b.Rotation.Angle, // ← угол поворота
 		b.Color,
 	)

@@ -81,10 +81,26 @@ func NewHammer(user WeaponUser, side string, manager *hitboxes.CollisionManager)
 	// Привязываем к пользователю
 	weapon.Attach(user)
 
-	manager.AddObject(weapon)
-	for _, part := range weapon.Parts {
-		manager.AddObject(part)
+	if manager != nil {
+
+		manager.AddObject(weapon)
+		for _, part := range weapon.Parts {
+			manager.AddObject(part)
+		}
 	}
+
+	dt := 1.0 / 60.0
+
+	// 1. Обновляем целевую позицию (для ориентации)
+	weapon.UpdateAttachmentTarget()
+
+	// 2. Применяем физику "гвоздя" с инерцией
+	weapon.UpdateWeaponAngle(dt)
+
+	weapon.UpdateWeaponPosition(dt)
+
+	// 4. Обновляем мировые координаты частей
+	weapon.UpdateParts(dt)
 
 	return weapon
 }
@@ -97,7 +113,9 @@ func (b *Hammer) Update(worldView game.WorldView, manager *hitboxes.CollisionMan
 }
 
 func (b *Hammer) Draw(screen *ebiten.Image, camera *kamera.Camera) {
+
 	b.StandartDraw(screen, camera)
+
 }
 
 func (b *Hammer) Tag() string {
