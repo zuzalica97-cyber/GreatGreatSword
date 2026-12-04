@@ -46,6 +46,11 @@ type EditorMode struct {
 	Brush      *Brush
 	PlacedObjs []Drawable // ← поставленные объекты (только для отрисовки)
 
+	// Состояние протягивания стены
+	wallDragging bool // идёт ли протягивание
+	wallStartX   int  // начальная клетка X
+	wallStartY   int  // начальная клетка Y
+
 	debugui debugui.DebugUI
 }
 
@@ -163,6 +168,13 @@ func (e *EditorMode) Update(world game.WorldView, manager *hitboxes.CollisionMan
 		return false
 	}
 
+	if e.Brush.Current != nil && e.Brush.Current.Name == "Wall" {
+		if pieces := e.HandleWallDrag(); pieces != nil {
+			e.PlacedObjs = append(e.PlacedObjs, pieces...)
+		}
+		return false
+	}
+
 	// ===== КЛИК ПО СЕТКЕ =====
 	mx, my := ebiten.CursorPosition()
 
@@ -177,18 +189,20 @@ func (e *EditorMode) Update(world game.WorldView, manager *hitboxes.CollisionMan
 			x, y := obj.GetPosition()
 
 			if cellX*CellSize == int(x) && cellY*CellSize == int(y) {
+				if obj.Tag()[:4] == "wall" {
+					for i := 0; i < len(e.PlacedObjs); {
+						fmt.Println(e.PlacedObjs[i].Tag())
+						if e.PlacedObjs[i].Tag()[:7] == obj.Tag()[:7] {
+							e.PlacedObjs = append(e.PlacedObjs[:i], e.PlacedObjs[i+1:]...)
+						} else {
+							i++
+						}
+					}
+					return false
+				}
 				e.PlacedObjs = append(e.PlacedObjs[:i], e.PlacedObjs[i+1:]...)
 				fmt.Println(66666)
 				return false
-			}
-		}
-
-		if e.Brush.Current.Name == "Wall" {
-			wallPice := CreateWall(float64(cellX)*CellSize,
-				float64(cellY)*CellSize, e.Brush)
-
-			if wallPice != nil {
-				e.PlacedObjs = append(e.PlacedObjs, wallPice...)
 			}
 		}
 

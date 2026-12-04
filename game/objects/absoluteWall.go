@@ -32,6 +32,23 @@ func SpawnOneWall(x, y float64, manager *hitboxes.CollisionManager) *OneWall {
 	return object
 }
 
+func SpawnOnePiceWall(x, y float64, manager *hitboxes.CollisionManager, id string) *OneWall {
+	object := &OneWall{
+		*NewBox(
+			x, y,
+			100,
+			100,
+			"wall"+id,
+			color.RGBA{200, 100, 0, 255},
+			true,
+		),
+	}
+	if manager != nil {
+		manager.AddObject(object)
+	}
+	return object
+}
+
 func (r *OneWall) Update(worldView game.WorldView, manager *hitboxes.CollisionManager) bool {
 	return false
 }

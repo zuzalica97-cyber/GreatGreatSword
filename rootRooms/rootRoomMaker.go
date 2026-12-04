@@ -11,9 +11,7 @@ import (
 func RoomSpechal(world *gameW.World, manager *hitboxes.CollisionManager) *game.EntityManager {
 	// ===== 1. СНАЧАЛА КОМНАТА =====
 	card := game.NewRoomCard()
-	card.AddEnemy("berserk", 700, 200)
-	card.AddEnemy("pathetic", 200, 700)
-	card.AddObject("redBox", 800, 800)
+	card.AddEnemy("litelHaiter", 700, 200)
 
 	walls := []game.XYWals{
 		// Верхняя стена комнаты
@@ -46,6 +44,9 @@ func RoomSpechal(world *gameW.World, manager *hitboxes.CollisionManager) *game.E
 	})
 	em.RegisterEnemyType("bastard", func(x, y float64) game.Enemy {
 		return enemy.SpawnBastard(x, y, manager)
+	})
+	em.RegisterEnemyType("litelHaiter", func(x, y float64) game.Enemy {
+		return enemy.SpawnLitelHaiter(x, y, manager)
 	})
 	em.RegisterObjectType("redBox", func(x, y float64) game.Object {
 		return objects.SpawnRedBox(x, y, manager)

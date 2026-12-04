@@ -7,6 +7,7 @@ import (
 	"image/color"
 	"math"
 	"math/rand"
+	"strconv"
 
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/vector"
@@ -42,7 +43,7 @@ func NewBox(x, y, width, height float64, tag string, color color.RGBA, isStatic 
 		Y:        y,
 		Width:    width,
 		Height:   height,
-		tag:      tag + string(rand.Intn(1000)),
+		tag:      tag + strconv.Itoa(rand.Intn(1000)),
 		Active:   true,
 		isStatic: isStatic,
 		Color:    color,

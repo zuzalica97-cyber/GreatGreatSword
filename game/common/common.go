@@ -27,7 +27,7 @@ var Deceleration = 300.0
 
 var PlayerDamage float64
 var PlayerHelth = MaxPlayerHelth
-var MaxPlayerHelth = 100.0
+var MaxPlayerHelth = 1000.0
 var MaxSpeed = 300.0
 var HeadRotationSpeed = 450.0
 var Score int = 1

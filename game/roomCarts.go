@@ -5,8 +5,9 @@ package game
 // ============================================================
 // RoomCard - карточка комнаты
 type RoomCard struct {
-	Enemies []EnemySpawn
-	Objects []ObjectSpawn
+	Enemies       []EnemySpawn
+	Objects       []ObjectSpawn
+	WalsPositions []XYWals
 }
 
 // EnemySpawn - данные о спавне одного врага

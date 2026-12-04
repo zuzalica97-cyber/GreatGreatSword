@@ -50,10 +50,10 @@ func NewBigSword(manager *hitboxes.CollisionManager, user WeaponUser, side strin
 	}
 
 	head := NewWeaponPart(
-		100,
-		-70,
-		300,
+		130,
+		0,
 		140,
+		200,
 		0,
 		"headTopora",
 		color.RGBA{100, 100, 100, 255},
@@ -101,6 +101,19 @@ func NewBigSword(manager *hitboxes.CollisionManager, user WeaponUser, side strin
 			manager.AddObject(part)
 		}
 	}
+
+	dt := 1.0 / 60.0
+
+	// 1. Обновляем целевую позицию (для ориентации)
+	weapon.UpdateAttachmentTarget()
+
+	// 2. Применяем физику "гвоздя" с инерцией
+	weapon.UpdateWeaponAngle(dt)
+
+	weapon.UpdateWeaponPosition(dt)
+
+	// 4. Обновляем мировые координаты частей
+	weapon.UpdateParts(dt)
 
 	return weapon
 }

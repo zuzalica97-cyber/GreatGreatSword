@@ -51,6 +51,15 @@ func (b *Brush) Select(name string) {
 	}
 }
 
+func (b *Brush) Remow(name string) {
+	for i := 0; i < len(b.Prototypes); i++ {
+		p := b.Prototypes[i]
+		if p.Name == name {
+			b.Prototypes = append(b.Prototypes[:i], b.Prototypes[i+1:]...)
+		}
+	}
+}
+
 // Place - ставит объект в позицию (если выбрана кисть)
 // Возвращает новый объект или nil
 func (b *Brush) Place(x, y float64) Drawable {
