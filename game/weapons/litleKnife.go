@@ -66,7 +66,14 @@ func NewlitleKnife(manager *hitboxes.CollisionManager, user WeaponUser, side str
 		),
 	}
 
-	manager.AddObject(weapon)
+	// Привязываем к пользователю
+	weapon.Attach(user)
+
+	if manager != nil {
+
+		manager.AddObject(weapon)
+
+	}
 
 	return weapon
 }
@@ -78,7 +85,9 @@ func (b *LitleKnife) Update(worldView game.WorldView, manager *hitboxes.Collisio
 }
 
 func (b *LitleKnife) Draw(screen *ebiten.Image, camera *kamera.Camera) {
+
 	b.StandartDraw(screen, camera)
+
 }
 
 func (b *LitleKnife) Tag() string {

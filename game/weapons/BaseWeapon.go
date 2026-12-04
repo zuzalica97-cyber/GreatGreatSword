@@ -647,47 +647,62 @@ func (w *WeaponPart) CanSendEffects(target any) bool {
 //============================================================================
 
 func (b *BaseWeapon) StandartDraw(screen *ebiten.Image, camera *kamera.Camera) {
+	// ===== ЗУМ =====
+	zoom := camera.ZoomFactor
+	if zoom <= 0 {
+		zoom = 1.0
+	}
+
 	Color := color.RGBA{0, 100, 200, 255}
 
 	// Создаём временное изображение для меча
 	swordImg := ebiten.NewImage(int(b.Width), int(b.Height))
 	swordImg.Fill(Color)
 
+	// ===== ОСНОВНАЯ ЧАСТЬ =====
+	// Экранные координаты с учётом камеры и зума
+	screenX := (b.PositionX - camera.X) * zoom
+	screenY := (b.PositionY - camera.Y) * zoom
+
 	op := &ebiten.DrawImageOptions{}
 	op.GeoM.Translate(-b.Width/2, -b.Height/2)
+	op.GeoM.Scale(zoom, zoom) // ← масштабируем размер
 	op.GeoM.Rotate(b.Angle * math.Pi / 180)
-	op.GeoM.Translate(b.PositionX, b.PositionY) // мировые координаты
+	op.GeoM.Translate(screenX, screenY)
 
-	// Камера сама применит смещение
-	camera.Draw(swordImg, op, screen)
+	screen.DrawImage(swordImg, op) // ← НЕ camera.Draw, т.к. уже учли зум
 
-	// ===== ОТРИСОВКА ЧАСТЕЙ =====
+	// ===== ЧАСТИ =====
 	for _, part := range b.Parts {
 		partImg := ebiten.NewImage(int(part.Width), int(part.Height))
 		partImg.Fill(part.Collor)
 
+		partScreenX := (part.WorldX - camera.X) * zoom
+		partScreenY := (part.WorldY - camera.Y) * zoom
+
 		partOp := &ebiten.DrawImageOptions{}
 		partOp.GeoM.Translate(-part.Width/2, -part.Height/2)
+		partOp.GeoM.Scale(zoom, zoom) // ← масштабируем
 		partOp.GeoM.Rotate(part.WorldAngle * math.Pi / 180)
-		partOp.GeoM.Translate(part.WorldX, part.WorldY)
+		partOp.GeoM.Translate(partScreenX, partScreenY)
 
-		camera.Draw(partImg, partOp, screen)
+		screen.DrawImage(partImg, partOp)
 	}
 
-	// Отрисовка точки контакта
+	// ===== ТОЧКА КОНТАКТА =====
 	if b.DebugContactActive {
-		size := 26.0
-		screenX := float32(b.DebugContactX - camera.X - size/2)
-		screenY := float32(b.DebugContactY - camera.Y - size/2)
+		size := 26.0 * zoom // ← тоже масштабируем
+		screenX := float32((b.DebugContactX-camera.X)*zoom - size/2)
+		screenY := float32((b.DebugContactY-camera.Y)*zoom - size/2)
 
 		vector.FillRect(
 			screen,
 			screenX, screenY,
 			float32(size), float32(size),
-			color.RGBA{255, 0, 0, 255}, // красный
+			color.RGBA{255, 0, 0, 255},
 			true,
 		)
-		b.DebugContactActive = false // сбрасываем после отрисовки
+		b.DebugContactActive = false
 	}
 }
 

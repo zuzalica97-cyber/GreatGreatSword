@@ -4,6 +4,7 @@ import (
 	"great-sword/game"
 	effectsmass "great-sword/game/effects/effectsMass"
 	"great-sword/game/hitboxes"
+	"image/color"
 	"math/rand"
 	"reflect"
 
@@ -29,7 +30,7 @@ func NewBigSword(manager *hitboxes.CollisionManager, user WeaponUser, side strin
 	weapon := &BigSword{
 		BaseWeapon: NewBaseWeapon(
 			250, // ширина
-			80,  // высота
+			30,  // высота
 			4,   // плотность (оригинальная)
 			4,   // проризание из 10
 			WeaponPhysics{
@@ -48,6 +49,37 @@ func NewBigSword(manager *hitboxes.CollisionManager, user WeaponUser, side strin
 		),
 	}
 
+	head := NewWeaponPart(
+		130,
+		0,
+		140,
+		200,
+		0,
+		"headTopora",
+		color.RGBA{100, 100, 100, 255},
+		weapon.BaseWeapon,
+	)
+	head.Weight = 7.0
+	head.Density = 1.0 // тяжёлое, твёрдое
+
+	// ===== ПИСЬМА ДЛЯ НАВЕРШИЯ =====
+	head.Letters = []*hitboxes.Letter{
+		hitboxes.NewLetter(
+			true, // бесконечное
+			0.5,  // кулдаун
+			[]hitboxes.Effect{
+				effectsmass.NewDamageEffect(20),
+			},
+			reflect.TypeOf((*game.PlayerLegInter)(nil)).Elem(),
+		),
+	}
+
+	// Добавляем части в оружие
+	weapon.Parts = []*WeaponPart{head}
+
+	// Привязываем к пользователю
+	weapon.Attach(user)
+
 	weapon.Letters = []*hitboxes.Letter{
 		hitboxes.NewLetter(
 			true,
@@ -59,7 +91,29 @@ func NewBigSword(manager *hitboxes.CollisionManager, user WeaponUser, side strin
 		),
 	}
 
-	manager.AddObject(weapon)
+	// Привязываем к пользователю
+	weapon.Attach(user)
+
+	if manager != nil {
+
+		manager.AddObject(weapon)
+		for _, part := range weapon.Parts {
+			manager.AddObject(part)
+		}
+	}
+
+	dt := 1.0 / 60.0
+
+	// 1. Обновляем целевую позицию (для ориентации)
+	weapon.UpdateAttachmentTarget()
+
+	// 2. Применяем физику "гвоздя" с инерцией
+	weapon.UpdateWeaponAngle(dt)
+
+	weapon.UpdateWeaponPosition(dt)
+
+	// 4. Обновляем мировые координаты частей
+	weapon.UpdateParts(dt)
 
 	return weapon
 }
@@ -71,7 +125,9 @@ func (b *BigSword) Update(worldView game.WorldView, manager *hitboxes.CollisionM
 }
 
 func (b *BigSword) Draw(screen *ebiten.Image, camera *kamera.Camera) {
+
 	b.StandartDraw(screen, camera)
+
 }
 
 func (b *BigSword) Tag() string {

@@ -3,7 +3,6 @@ package enemy
 import (
 	"great-sword/game"
 	enemyabilities "great-sword/game/abilities/enemyAbilities"
-	"great-sword/game/common"
 	"great-sword/game/hitboxes"
 	"great-sword/game/weapons"
 	"image/color"
@@ -28,14 +27,10 @@ type OneBerserk struct {
 }
 
 // ============================================================
-// КОНСТРУКТОР
-// ============================================================
-
-// ============================================================
 // СОЗДАНИЕ ВРАГА
 // ============================================================
 
-func SpawnBreserk(x, y float64, manager *hitboxes.CollisionManager) *OneBerserk {
+func SpawnBreserk(x, y float64, manager *hitboxes.CollisionManager, entityManager *game.EntityManager) *OneBerserk {
 	enemy := &OneBerserk{
 		BaseEnemy: NewBaseEnemy(
 			x, y,
@@ -60,9 +55,10 @@ func SpawnBreserk(x, y float64, manager *hitboxes.CollisionManager) *OneBerserk 
 
 	enemy.Abilities = append(enemy.Abilities,
 		enemyabilities.NewDashAbility(800, 400, 2, 1),
+		enemyabilities.NewRodyAbility(3, "pathetic", entityManager),
 	)
 
-	enemy.AddWeapon(weapons.NewBigSword(manager, enemy, "right"))
+	enemy.weapon = append(enemy.weapon, weapons.NewBigSword(manager, enemy, "left"))
 
 	if manager != nil {
 		manager.AddObject(enemy)
@@ -98,24 +94,6 @@ func (enemy *OneBerserk) Update(worldView game.WorldView, manager *hitboxes.Coll
 	// === КУЛДАУН (ОТТАЛКИВАНИЕ) ===
 	if enemy.CooldownActive {
 		enemy.CurrentSpeed = -enemy.CurrentSpeed / 3
-	}
-
-	// === ГРАНИЦЫ КОМНАТЫ ===
-	if enemy.X < 0 {
-		enemy.X = 0
-		enemy.CurrentSpeed = -enemy.CurrentSpeed * 0.5
-	}
-	if enemy.X > common.RoomWidth-float64(enemy.Size) {
-		enemy.X = common.RoomWidth - float64(enemy.Size)
-		enemy.CurrentSpeed = -enemy.CurrentSpeed * 0.5
-	}
-	if enemy.Y < 0 {
-		enemy.Y = 0
-		enemy.CurrentSpeed = -enemy.CurrentSpeed * 0.5
-	}
-	if enemy.Y > common.RoomHeight-float64(enemy.Size) {
-		enemy.Y = common.RoomHeight - float64(enemy.Size)
-		enemy.CurrentSpeed = -enemy.CurrentSpeed * 0.5
 	}
 
 	return false

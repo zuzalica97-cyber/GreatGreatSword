@@ -101,6 +101,28 @@ type Player interface {
 }
 
 // ============================================================
+// ОБЪЕКТ (статичный или динамичный)
+// ============================================================
+
+// Object - интерфейс для всех объектов в игре (коробки, двери, ловушки и т.д.)
+type Object interface {
+	Entity                  // Update, Tag, IsActive
+	Drawler                 // Draw
+	hitboxes.HitBoxer       // для коллизий
+	hitboxes.LetterSender   // для передачи эффектов
+	hitboxes.LetterReceiver // для получения эффектов
+	hitboxes.EffectUser     // для работы с эффектами
+
+	// Данные объекта
+	GetPosition() (float64, float64)
+	SetPosition(x, y float64)
+	GetWightHeight() (width, height float64)
+
+	// Смерть/удаление
+	OnDestroy(manager *hitboxes.CollisionManager)
+}
+
+// ============================================================
 // НАНОСИТЕЛЬ УРОНА
 // ============================================================
 

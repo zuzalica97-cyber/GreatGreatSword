@@ -1,8 +1,6 @@
 package game
 
-import (
-	"great-sword/game"
-)
+import "great-sword/game"
 
 type PlayerWorld struct {
 	Abilities []game.Ability

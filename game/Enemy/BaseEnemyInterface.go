@@ -8,6 +8,7 @@ import (
 	"great-sword/game/hitboxes"
 	"great-sword/game/player"
 	"great-sword/game/weapons"
+	"log"
 	"math/rand"
 	"reflect"
 
@@ -446,6 +447,11 @@ func (b *BaseEnemy) UpdateCooldown(dt float64) {
 // ============================================================
 
 func (b *BaseEnemy) ApplyPush(x, y float64) {
+	if math.Abs(x) > 100 || math.Abs(y) > 100 {
+		log.Printf("ОГРОМНЫЙ PUSH: x=%.1f, y=%.1f, позиция: (%.1f, %.1f)", x, y, b.X, b.Y)
+		x = 100
+		y = 100
+	}
 	b.X += x
 	b.Y += y
 }
@@ -728,21 +734,23 @@ func (b *BaseEnemy) StMovment(dt float64) {
 }
 
 func (b *BaseEnemy) StDraw(screen *ebiten.Image, camera *kamera.Camera) {
+	zoom := camera.ZoomFactor
+
 	// Центр игрока в мировых координатах
 	centerX := b.X + float64(b.Size)/2
 	centerY := b.Y + float64(b.Size)/2
 
 	// Экранные координаты с учётом камеры
-	screenX := centerX - camera.X
-	screenY := centerY - camera.Y
+	screenX := (centerX - camera.X) * zoom
+	screenY := (centerY - camera.Y) * zoom
 
 	// 1. Рисуем повёрнутый квадрат
 	DrawRotatedRect(
 		screen,
 		screenX,
 		screenY,
-		float64(b.Size),
-		float64(b.Size),
+		float64(b.Size)*zoom,
+		float64(b.Size)*zoom,
 		b.Rotation.Angle, // ← угол поворота
 		b.Color,
 	)

@@ -1,8 +1,6 @@
 package hitboxes
 
 import (
-	"fmt"
-
 	"github.com/setanarut/coll"
 	v "github.com/setanarut/v"
 )
@@ -126,8 +124,6 @@ func (cm *CollisionManager) Update() {
 
 		}
 	}
-
-	fmt.Println(names)
 
 }
 
